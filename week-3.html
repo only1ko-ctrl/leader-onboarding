@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Week 3: Simulation | Kontakt.io Onboarding</title>
+  <link rel="stylesheet" href="styles.css"/>
+  <style>
+    html,body{margin:0;padding:0;height:100%;overflow:hidden;}
+    .course-layout{display:flex;height:100vh;overflow:hidden;}
+    .course-sidebar{width:260px;min-width:260px;height:100vh;background:#1e1438;color:#fff;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;flex-shrink:0;font-family:inherit;}
+    .course-main{flex:1;height:100vh;overflow-y:auto;background:#faf7f4;}
+    .course-modules-wrap{padding:2.5rem 2rem;}
+    .sidebar-header{padding:1.5rem 1.25rem 0.75rem;border-bottom:1px solid rgba(255,255,255,0.07);}
+    .sidebar-logo-link{display:block;margin-bottom:0.4rem;}
+    .sidebar-course-name{font-size:0.7rem;color:rgba(255,255,255,0.45);letter-spacing:0.03em;display:block;}
+    .sidebar-progress-wrap{padding:1rem 1.25rem;border-bottom:1px solid rgba(255,255,255,0.07);}
+    .sidebar-progress-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;}
+    .sidebar-progress-label{font-size:0.65rem;font-weight:700;letter-spacing:0.12em;color:rgba(255,255,255,0.45);text-transform:uppercase;}
+    .sidebar-progress-pct{font-size:0.7rem;font-weight:700;color:rgba(255,255,255,0.6);}
+    .sidebar-progress-track{height:5px;background:rgba(255,255,255,0.12);border-radius:999px;overflow:hidden;}
+    .sidebar-progress-fill{height:100%;background:#e53e3e;border-radius:999px;transition:width 0.4s ease;}
+    .sidebar-section-label{font-size:0.6rem;font-weight:700;letter-spacing:0.14em;color:rgba(255,255,255,0.35);text-transform:uppercase;padding:1rem 1.25rem 0.35rem;}
+    .sidebar-nav{display:flex;flex-direction:column;gap:1px;}
+    .sidebar-module-btn{display:flex;align-items:center;gap:0.75rem;width:100%;padding:0.6rem 1.25rem;background:none;border:none;color:rgba(255,255,255,0.65);font-size:0.8rem;font-weight:500;letter-spacing:0.01em;text-align:left;cursor:pointer;border-radius:0;transition:background 0.15s,color 0.15s;font-family:inherit;}
+    .sidebar-module-btn:hover:not(:disabled){background:rgba(255,255,255,0.07);color:#fff;}
+    .sidebar-module-btn.active{background:rgba(229,62,62,0.18);color:#fff;}
+    .sidebar-module-btn.active .sidebar-mod-num{background:#e53e3e;color:#fff;}
+    .sidebar-module-btn.complete .sidebar-mod-num{background:#22c55e;color:#fff;}
+    .sidebar-module-btn.locked{opacity:0.4;cursor:not-allowed;}
+    .sidebar-module-btn.locked:hover{background:none;color:rgba(255,255,255,0.65);}
+    .sidebar-mod-num{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.7);display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;flex-shrink:0;transition:background 0.2s,color 0.2s;}
+    .sidebar-mod-icon{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.7);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+    .sidebar-mod-title{line-height:1.35;}
+    .sidebar-footer{margin-top:auto;padding:1.25rem;font-size:0.65rem;color:rgba(255,255,255,0.25);border-top:1px solid rgba(255,255,255,0.07);}
+    .module-panel{display:none;}
+    .module-panel.active{display:block;}
+    .module-eyebrow{font-size:0.72rem;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#e53e3e;margin-bottom:0.5rem;}
+    .module-title{font-size:2rem;font-weight:800;color:#1e1438;margin:0 0 0.4rem;line-height:1.15;}
+    .module-subtitle{font-size:1rem;color:#6b7280;margin:0 0 2rem;line-height:1.6;}
+    .main-nav,.page-header{display:none!important;}
+    .d5-lo-item{display:flex;gap:0.75rem;align-items:flex-start;padding:0.85rem 1rem;border-radius:8px;background:#faf7f4;transition:background 0.2s;cursor:pointer;}
+    .d5-lo-check{width:22px;height:22px;border-radius:50%;border:2px solid #1e1438;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;transition:all 0.2s;color:transparent;font-size:0.8rem;font-weight:700;}
+    .d5-lo-item.checked .d5-lo-check{background:#1e1438;color:#fff;border-color:#1e1438;}
+    .d5-lo-item.checked{background:#f0fdf4;}
+    .d5-lo-item.checked p{text-decoration:line-through;color:#9ca3af;}
+    .flip-card{cursor:pointer;perspective:1000px;}
+    .flip-card-inner{position:relative;width:100%;height:100%;transition:transform 0.5s;transform-style:preserve-3d;}
+    .flip-card.flipped .flip-card-inner{transform:rotateY(180deg);}
+    .flip-card-front,.flip-card-back{position:absolute;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-sizing:border-box;}
+    .flip-card-back{transform:rotateY(180deg);}
+    .kio-table{width:100%;border-collapse:collapse;font-size:0.84rem;margin-top:0.5rem;}
+    .kio-table th{background:#1e1438;color:#fff;padding:0.65rem 0.9rem;text-align:left;font-size:0.72rem;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;}
+    .kio-table td{padding:0.6rem 0.9rem;border-bottom:1px solid #f0edf8;color:#374151;vertical-align:top;line-height:1.5;}
+    .kio-table tr:nth-child(even) td{background:#faf7f4;}
+    .kio-table tr:last-child td{border-bottom:none;}
+    .stat-box{background:#1e1438;color:#fff;border-radius:12px;padding:1.25rem 1.5rem;text-align:center;}
+    .stat-num{font-size:2rem;font-weight:800;color:#e53e3e;line-height:1;margin-bottom:0.3rem;}
+    .stat-label{font-size:0.72rem;font-weight:600;color:rgba(255,255,255,0.65);text-transform:uppercase;letter-spacing:0.06em;}
+    .play-card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;}
+    .play-card-header{background:#1e1438;padding:1rem 1.25rem;}
+    .play-card-tag{font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#e53e3e;margin-bottom:0.3rem;}
+    .play-card-title{font-size:0.95rem;font-weight:700;color:#fff;margin:0;}
+    .play-card-body{padding:1rem 1.25rem;font-size:0.84rem;color:#374151;line-height:1.6;}
+    .exercise-box{background:#1e1438;border-radius:12px;padding:1.25rem 1.5rem;color:#fff;margin-top:1rem;}
+    .exercise-label{font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:rgba(255,255,255,0.45);margin-bottom:0.5rem;}
+    .exercise-title{font-size:0.95rem;font-weight:700;color:#fff;margin:0 0 0.5rem;}
+    .exercise-body{font-size:0.85rem;color:rgba(255,255,255,0.8);line-height:1.6;margin:0;}
+    .kio-checklist{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:0.5rem;}
+    .kio-checklist li{display:flex;align-items:flex-start;gap:0.75rem;padding:0.65rem 0.85rem;background:#faf7f4;border-radius:8px;cursor:pointer;transition:background 0.15s;font-size:0.85rem;color:#374151;line-height:1.45;}
+    .kio-checklist li:hover{background:#ede9f8;}
+    .kio-checklist li.checked{background:#f0fdf4;color:#9ca3af;text-decoration:line-through;}
+    .kio-check-box{width:20px;height:20px;border-radius:4px;border:2px solid #d1d5db;flex-shrink:0;margin-top:1px;transition:all 0.2s;display:flex;align-items:center;justify-content:center;}
+    .kio-checklist li.checked .kio-check-box{background:#22c55e;border-color:#22c55e;color:#fff;font-size:0.75rem;font-weight:700;}
+    .metric-card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:1rem 1.25rem;}
+    .metric-name{font-size:0.75rem;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.3rem;}
+    .metric-target{font-size:1.4rem;font-weight:800;color:#1e1438;line-height:1;margin-bottom:0.2rem;}
+    .metric-period{font-size:0.7rem;color:#9ca3af;font-weight:500;}
+    .coming-soon-panel{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;text-align:center;padding:3rem;}
+    .coming-soon-icon{width:72px;height:72px;background:rgba(30,20,56,0.08);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;}
+    .coming-soon-title{font-size:1.5rem;font-weight:800;color:#1e1438;margin:0 0 0.5rem;}
+    .coming-soon-sub{font-size:0.95rem;color:#9ca3af;margin:0;line-height:1.6;}
+    .quiz-wrap{background:#fff;border:1.5px solid #e5e7eb;border-radius:12px;padding:2rem 1.75rem;margin-top:0;}
+    .quiz-progress-bar{height:5px;background:#faf7f4;border-radius:5px;margin-bottom:1rem;overflow:hidden;}
+    .quiz-progress-fill{height:100%;background:#e53e3e;border-radius:5px;transition:width 0.4s;width:0%;}
+    .quiz-counter{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#9ca3af;margin-bottom:1.5rem;}
+    .quiz-q{display:none;}
+    .quiz-q.active{display:block;}
+    .quiz-question{font-size:.95rem;font-weight:600;color:#1e1438;margin-bottom:1.25rem;line-height:1.5;}
+    .quiz-options{display:flex;flex-direction:column;gap:0.6rem;margin-bottom:0.75rem;}
+    .qopt{background:#faf7f4;border:2px solid transparent;border-radius:8px;padding:0.8rem 1rem;text-align:left;font-family:inherit;font-size:.88rem;font-weight:500;color:#1e1438;cursor:pointer;transition:all .2s;line-height:1.4;}
+    .qopt:hover:not(:disabled){background:#ede9f8;border-color:#1e1438;}
+    .qopt.correct{background:#e8f9ef;border-color:#2ecc71;color:#1a6b3a;pointer-events:none;}
+    .qopt.wrong{background:#fff0f0;border-color:#ff6b6b;color:#c0392b;}
+    .qopt:disabled{cursor:not-allowed;opacity:.55;}
+    .quiz-explanation{display:none;background:#e8f9ef;border:1px solid #b6e8c8;border-radius:8px;padding:1rem 1.25rem;margin-top:0.75rem;}
+    .quiz-explanation.visible{display:block;}
+    .quiz-explanation p{font-size:.86rem;color:#1a5c34;line-height:1.6;margin:0;}
+    .quiz-next-btn{margin-top:1rem;background:#1e1438;color:#fff;border:none;border-radius:999px;padding:0.65rem 1.75rem;font-family:inherit;font-size:.88rem;font-weight:700;cursor:pointer;transition:background .2s;display:none;}
+    .quiz-next-btn.visible{display:inline-flex;align-items:center;gap:0.4rem;}
+    .quiz-next-btn:hover{background:#2e1238;}
+    .quiz-complete{text-align:center;padding:1.5rem 0 0.5rem;display:none;}
+    .quiz-complete.visible{display:block;}
+    .quiz-complete-icon{width:60px;height:60px;background:#22c55e;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:1.5rem;color:#fff;font-weight:700;}
+    .quiz-fail{text-align:center;padding:1.5rem 0 0.5rem;display:none;}
+    .quiz-fail-icon{width:60px;height:60px;background:#e53e3e;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:1.5rem;color:#fff;font-weight:700;}
+  </style>
+</head>
+<body>
+<div class="course-layout">
+  <!-- SIDEBAR -->
+  <aside class="course-sidebar" id="courseSidebar">
+    <div class="sidebar-header">
+      <a href="index.html" class="sidebar-logo-link">
+        <img src="https://kontakt.io/app/themes/juniper-theme-new/dist/logo.2dc4261a.svg" alt="Kontakt.io" style="height:22px;filter:brightness(0) invert(1);display:block;"/>
+      </a>
+      <span class="sidebar-course-name">Week 3: Simulation</span>
+    </div>
+    <div class="sidebar-progress-wrap">
+      <div class="sidebar-progress-row">
+        <span class="sidebar-progress-label">PROGRESS</span>
+        <span class="sidebar-progress-pct" id="sidebarPct">0%</span>
+      </div>
+      <div class="sidebar-progress-track">
+        <div class="sidebar-progress-fill" id="sidebarFill" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="sidebar-section-label">MODULES</div>
+    <nav class="sidebar-nav" id="sidebarNav">
+      <button class="sidebar-module-btn active" data-module="0">
+        <span class="sidebar-mod-num" id="snum-0">11</span>
+        <span class="sidebar-mod-title">AE–SDR Win Together</span>
+      </button>
+      <button class="sidebar-module-btn" data-module="1">
+        <span class="sidebar-mod-num" id="snum-1">12</span>
+        <span class="sidebar-mod-title">Account Strategy Session</span>
+      </button>
+      <button class="sidebar-module-btn" data-module="2">
+        <span class="sidebar-mod-num" id="snum-2">13</span>
+        <span class="sidebar-mod-title">Reverse Shadow</span>
+      </button>
+      <button class="sidebar-module-btn" data-module="3">
+        <span class="sidebar-mod-num" id="snum-3">14</span>
+        <span class="sidebar-mod-title">Program Certification</span>
+      </button>
+      <button class="sidebar-module-btn" data-module="4">
+        <span class="sidebar-mod-num" id="snum-4">15</span>
+        <span class="sidebar-mod-title">CRM &amp; Tech Stack</span>
+      </button>
+    </nav>
+    <div class="sidebar-section-label">ASSESSMENT</div>
+    <nav class="sidebar-nav">
+      <button class="sidebar-module-btn" data-module="assessment">
+        <span class="sidebar-mod-icon"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width:14px;height:14px;"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 9l-6 6M9 9l6 6"/></svg></span>
+        <span class="sidebar-mod-title">Week 3 Knowledge Check</span>
+      </button>
+    </nav>
+    <div class="sidebar-section-label">POST-TRAINING</div>
+    <nav class="sidebar-nav">
+      <button class="sidebar-module-btn" data-module="certificate">
+        <span class="sidebar-mod-icon"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width:14px;height:14px;"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.5l2 2 4-4"/></svg></span>
+        <span class="sidebar-mod-title">Completion Certificate</span>
+      </button>
+    </nav>
+    <div class="sidebar-footer">Internal use only &bull; v1.0 &bull; 2026</div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="course-main" id="courseMain">
+    <div class="course-modules-wrap">
+
+      <!-- MODULE PANEL 0 — Day 11 -->
+      <div class="module-panel active" data-module="0">
+        <div class="module-eyebrow">MODULE 11</div>
+        <h1 class="module-title">How AEs and SDRs Win Together</h1>
+        <p class="module-subtitle">Master the AE–SDR co-selling model — from territory planning and signal-driven prospecting to handoff execution and pipeline accountability.</p>
+
+        <!-- Section A: Day header card -->
+        <div class="card">
+          <div class="day-header">
+            <span class="day-number-tag">Day 11</span>
+            <h2 style="margin:0;">AE Onboarding Workstream: How AEs and SDRs Win Together</h2>
+            <button class="status-toggle" data-status="not-started" data-storage-key="w3d11">Not Started</button>
+          </div>
+          <div class="day-field">
+            <label>Learning Objectives</label>
+            <div style="display:flex;flex-direction:column;gap:0.5rem;margin-top:0.5rem;">
+              <div class="d5-lo-item"><div class="d5-lo-check"></div><p style="margin:0;font-size:0.85rem;color:#4b5563;line-height:1.55;">Explain the AE–SDR operating model and each role's core accountability — from account strategy through outbound execution</p></div>
+              <div class="d5-lo-item"><div class="d5-lo-check"></div><p style="margin:0;font-size:0.85rem;color:#4b5563;line-height:1.55;">Apply the contact ownership framework to real accounts in your territory — identifying who the AE owns vs. who the SDR activates</p></div>
+              <div class="d5-lo-item"><div class="d5-lo-check"></div><p style="margin:0;font-size:0.85rem;color:#4b5563;line-height:1.55;">Build a joint territory plan using 6sense intent signals, account tiering, and 2-week coordinated prospecting sprints</p></div>
+              <div class="d5-lo-item"><div class="d5-lo-check"></div><p style="margin:0;font-size:0.85rem;color:#4b5563;line-height:1.55;">Execute the full lead handoff workflow — SQL creation, pre-meeting huddle, meeting execution, and post-meeting SDR plays</p></div>
+              <div class="d5-lo-item"><div class="d5-lo-check"></div><p style="margin:0;font-size:0.85rem;color:#4b5563;line-height:1.55;">Use the weekly operating cadence and performance scorecard to manage AE–SDR alignment and pipeline accountability</p></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section B: GTM Operating Model card -->
+        <div class="card" style="margin-top:1rem;">
+          <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem;flex-wrap:wrap;">
+            <span class="badge badge-week" style="background:#1e1438;">2026 GTM Model</span>
+            <h3 style="margin:0;color:#1e1438;">The AE–SDR Operating Model</h3>
+          </div>
+          <p style="font-size:0.9rem;color:#4b5563;line-height:1.65;margin:0 0 1rem;">Kontakt.io's go-to-market model is a co-selling partnership: the AE owns account strategy and executive relationships; the SDR activates outreach and books qualified meetings. When this division is clear, pipeline creation accelerates. When it's blurry, both roles underperform. The model is built on three performance targets:</p>
+
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem;">
+            <div class="stat-box">
+              <div class="stat-num">≥15%</div>
+              <div class="stat-label">Lead-to-SAO</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num">≥80%</div>
+              <div class="stat-label">SQL-to-SAO</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num">≥25%</div>
+              <div class="stat-label">Dormant Reactivation</div>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0.75rem;">
+            <!-- Flip card 1: AE ROLE -->
+            <div class="flip-card" style="height:220px;" onclick="this.classList.toggle('flipped')">
+              <div class="flip-card-inner">
+                <div class="flip-card-front" style="background:#faf7f4;border-radius:10px;border-top:3px solid #1e1438;padding:1rem;">
+                  <div style="font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#e53e3e;margin-bottom:0.4rem;">AE ROLE</div>
+                  <div style="font-weight:700;color:#1e1438;margin-bottom:0.5rem;font-size:0.9rem;">Account Strategist</div>
+                  <div style="font-size:0.82rem;color:#6b7280;line-height:1.5;">The AE owns account strategy, territory prioritization, executive relationships, and deal strategy from SQL through close.</div>
+                  <div style="margin-top:0.75rem;font-size:0.7rem;color:#9ca3af;">Tap to flip →</div>
+                </div>
+                <div class="flip-card-back" style="background:#1e1438;border-radius:10px;border-top:3px solid #e53e3e;padding:1rem;">
+                  <div style="font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#e53e3e;margin-bottom:0.4rem;">IN YOUR DEALS</div>
+                  <div style="font-size:0.82rem;color:rgba(255,255,255,0.85);line-height:1.5;">Before your first joint account review, ask your SDR: "What sequences are running? What signals are we seeing? Who have we touched?" Then tell them: "Here are my top 3 accounts this week — and why."</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Flip card 2: SDR ROLE -->
+            <div class="flip-card" style="height:220px;" onclick="this.classList.toggle('flipped')">
+              <div class="flip-card-inner">
+                <div class="flip-card-front" style="background:#faf7f4;border-radius:10px;border-top:3px solid #1e1438;padding:1rem;">
+                  <div style="font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#e53e3e;margin-bottom:0.4rem;">SDR ROLE</div>
+                  <div style="font-weight:700;color:#1e1438;margin-bottom:0.5rem;font-size:0.9rem;">Outreach Engine</div>
+                  <div style="font-size:0.82rem;color:#6b7280;line-height:1.5;">The SDR owns outbound activation, sequence execution, contact research, and meeting booking in service of the AE's territory strategy.</div>
+                  <div style="margin-top:0.75rem;font-size:0.7rem;color:#9ca3af;">Tap to flip →</div>
+                </div>
+                <div class="flip-card-back" style="background:#1e1438;border-radius:10px;border-top:3px solid #e53e3e;padding:1rem;">
+                  <div style="font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#e53e3e;margin-bottom:0.4rem;">THE KEY MINDSET</div>
+                  <div style="font-size:0.82rem;color:rgba(255,255,255,0.85);line-height:1.5;">Your SDR's job is NOT to generate random meetings. It's to generate qualified pipeline in YOUR territory. Treat every SDR sprint like a campaign you designed together — because you should have.</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Flip card 3: SIGNAL TOOL -->
+            <div class="flip-card" style="height:220px;" onclick="this.classList.toggle('flipped')">
+              <div class="flip-card-inner">
+                <div class="flip-card-front" style="background:#faf7f4;border-radius:10px;border-top:3px solid #1e1438;padding:1rem;">
+                  <div style="font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#e53e3e;margin-bottom:0.4rem;">SIGNAL TOOL</div>
+                  <div style="font-weight:700;color:#1e1438;margin-bottom:0.5rem;font-size:0.9rem;">6sense Intent Signals</div>
+                  <div style="font-size:0.82rem;color:#6b7280;line-height:1.5;">6sense buying-stage signals trigger coordinated AE+SDR outreach sprints. Stage 4–5 = full sprint. Stage 2–3 = awareness sequence only.</div>
+                  <div style="margin-top:0.75rem;font-size:0.7rem;color:#9ca3af;">Tap to flip →</div>
+                </div>
+                <div class="flip-card-back" style="background:#1e1438;border-radius:10px;border-top:3px solid #e53e3e;padding:1rem;">
+                  <div style="font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#e53e3e;margin-bottom:0.4rem;">HOW TO USE</div>
+                  <div style="font-size:0.82rem;color:rgba(255,255,255,0.85);line-height:1.5;">When 6sense shows Stage 4–5 intent on a target account, that's your green light. AE engages executive layer; SDR activates multi-thread. Don't wait — intent windows are 2–3 weeks. Speed is a competitive advantage here.</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Flip card 4: PROSPECTING MODEL -->
+            <div class="flip-card" style="height:220px;" onclick="this.classList.toggle('flipped')">
+              <div class="flip-card-inner">
+                <div class="flip-card-front" style="background:#faf7f4;border-radius:10px;border-top:3px solid #1e1438;padding:1rem;">
+                  <div style="font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#e53e3e;margin-bottom:0.4rem;">PROSPECTING MODEL</div>
+                  <div style="font-weight:700;color:#1e1438;margin-bottom:0.5rem;font-size:0.9rem;">Multi-threaded Engagement</div>
+                  <div style="font-size:0.82rem;color:#6b7280;line-height:1.5;">Never single-threaded. AE owns C-suite contacts; SDR activates VP/Director layer simultaneously. Minimum: 3 contacts per account.</div>
+                  <div style="margin-top:0.75rem;font-size:0.7rem;color:#9ca3af;">Tap to flip →</div>
+                </div>
+                <div class="flip-card-back" style="background:#1e1438;border-radius:10px;border-top:3px solid #e53e3e;padding:1rem;">
+                  <div style="font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#e53e3e;margin-bottom:0.4rem;">THE RULE</div>
+                  <div style="font-size:0.82rem;color:rgba(255,255,255,0.85);line-height:1.5;">Single-threaded deals are stuck deals. If your SDR has only one contact at an account, that's a risk — not a pipeline. Build the map: who are the 3+ people who need to say yes? AE builds the top; SDR builds the middle.</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Flip card 5: SQL DEFINITION -->
+            <div class="flip-card" style="height:220px;" onclick="this.classList.toggle('flipped')">
+              <div class="flip-card-inner">
+                <div class="flip-card-front" style="background:#faf7f4;border-radius:10px;border-top:3px solid #1e1438;padding:1rem;">
+                  <div style="font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#e53e3e;margin-bottom:0.4rem;">SQL DEFINITION</div>
+                  <div style="font-weight:700;color:#1e1438;margin-bottom:0.5rem;font-size:0.9rem;">What Makes a Real SQL</div>
+                  <div style="font-size:0.82rem;color:#6b7280;line-height:1.5;">SQL requires BANT confirmed, specific pain documented, stakeholder identified, and a next step scheduled within 5 business days.</div>
+                  <div style="margin-top:0.75rem;font-size:0.7rem;color:#9ca3af;">Tap to flip →</div>
+                </div>
+                <div class="flip-card-back" style="background:#1e1438;border-radius:10px;border-top:3px solid #e53e3e;padding:1rem;">
+                  <div style="font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#e53e3e;margin-bottom:0.4rem;">THE STANDARD</div>
+                  <div style="font-size:0.82rem;color:rgba(255,255,255,0.85);line-height:1.5;">An SQL is not "they agreed to a call." It's: I know their pain, I know who else is involved, and I have a next step on the calendar. Anything less is a lead — not a qualified opportunity. Hold this standard.</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Flip card 6: OPERATING RHYTHM -->
+            <div class="flip-card" style="height:220px;" onclick="this.classList.toggle('flipped')">
+              <div class="flip-card-inner">
+                <div class="flip-card-front" style="background:#faf7f4;border-radius:10px;border-top:3px solid #1e1438;padding:1rem;">
+                  <div style="font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#e53e3e;margin-bottom:0.4rem;">OPERATING RHYTHM</div>
+                  <div style="font-weight:700;color:#1e1438;margin-bottom:0.5rem;font-size:0.9rem;">Weekly Sync Required</div>
+                  <div style="font-size:0.82rem;color:#6b7280;line-height:1.5;">AE+SDR meet weekly (15–20 min): review 6sense signals, align on target accounts, debrief meetings booked, plan next 2-week sprint.</div>
+                  <div style="margin-top:0.75rem;font-size:0.7rem;color:#9ca3af;">Tap to flip →</div>
+                </div>
+                <div class="flip-card-back" style="background:#1e1438;border-radius:10px;border-top:3px solid #e53e3e;padding:1rem;">
+                  <div style="font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#e53e3e;margin-bottom:0.4rem;">NON-NEGOTIABLE</div>
+                  <div style="font-size:0.82rem;color:rgba(255,255,255,0.85);line-height:1.5;">15 minutes every week. No exceptions. This is how you stay coordinated instead of running parallel campaigns that contradict each other. If you skip the weekly sync, you're flying blind. Put it on the calendar today.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section C: AE–SDR Responsibility Matrix card -->
+        <div class="card" style="margin-top:1rem;">
+          <h3 style="margin:0 0 1rem;color:#1e1438;">AE–SDR Responsibility Matrix</h3>
+          <table class="kio-table">
+            <thead><tr><th>Activity</th><th>AE</th><th>SDR</th><th>Shared</th></tr></thead>
+            <tbody>
+              <tr><td>Territory &amp; Account Prioritization</td><td>Owns</td><td>Provides intel</td><td>—</td></tr>
+              <tr><td>Contact Identification &amp; Research</td><td>Reviews &amp; approves</td><td>Owns</td><td>—</td></tr>
+              <tr><td>Outbound Sequencing &amp; Cadence</td><td>Reviews messaging</td><td>Owns execution</td><td>—</td></tr>
+              <tr><td>Executive Outreach (C-suite)</td><td>Owns</td><td>Supports with intel</td><td>—</td></tr>
+              <tr><td>VP/Director Outreach</td><td>Advises</td><td>Owns</td><td>—</td></tr>
+              <tr><td>Meeting Qualification (SQL)</td><td>Sets criteria</td><td>Executes &amp; qualifies</td><td>—</td></tr>
+              <tr><td>Meeting Briefing &amp; Prep</td><td>Leads huddle</td><td>Provides context</td><td>—</td></tr>
+              <tr><td>Discovery Call Execution</td><td>Owns</td><td>Observes (optional)</td><td>—</td></tr>
+              <tr><td>Post-Meeting Follow-Up</td><td>Sends recap email</td><td>Activates SDR plays</td><td>—</td></tr>
+              <tr><td>Pipeline Hygiene (CRM)</td><td>—</td><td>—</td><td>Owns</td></tr>
+              <tr><td>Weekly Operating Sync</td><td>—</td><td>—</td><td>Owns</td></tr>
+            </tbody>
+          </table>
+
+          <div style="margin-top:1.25rem;">
+            <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:0.75rem;">Key Capability Cards — flip each to see how to apply it</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:0.75rem;">
+              <!-- Cap Card 1: Territory Intelligence -->
+              <div class="flip-card" style="height:200px;" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-inner">
+                  <div class="flip-card-front" style="background:#faf7f4;border-radius:10px;border-top:3px solid #1e1438;padding:1rem;">
+                    <div style="font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#e53e3e;margin-bottom:0.4rem;">SIGNAL WORK</div>
+                    <div style="font-weight:700;color:#1e1438;margin-bottom:0.5rem;font-size:0.88rem;">Territory Intelligence</div>
+                    <div style="font-size:0.8rem;color:#6b7280;line-height:1.5;">Use 6sense + Sales Navigator to build account lists ranked by intent, ICP fit, and existing relationships.</div>
+                    <div style="margin-top:0.5rem;font-size:0.7rem;color:#9ca3af;">Tap to flip →</div>
+                  </div>
+                  <div class="flip-card-back" style="background:#1e1438;border-radius:10px;border-top:3px solid #e53e3e;padding:1rem;">
+                    <div style="font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#e53e3e;margin-bottom:0.4rem;">HOW TO BUILD</div>
+                    <div style="font-size:0.8rem;color:rgba(255,255,255,0.85);line-height:1.5;">Weekly: pull 6sense accounts at Stage 3+. Cross-reference with Sales Navigator ICP filters. Flag any account with a new executive hire. This is your sprint list.</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Cap Card 2: Outbound Personalization -->
+              <div class="flip-card" style="height:200px;" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-inner">
+                  <div class="flip-card-front" style="background:#faf7f4;border-radius:10px;border-top:3px solid #1e1438;padding:1rem;">
+                    <div style="font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#e53e3e;margin-bottom:0.4rem;">OUTBOUND</div>
+                    <div style="font-weight:700;color:#1e1438;margin-bottom:0.5rem;font-size:0.88rem;">Outbound Personalization</div>
+                    <div style="font-size:0.8rem;color:#6b7280;line-height:1.5;">Generic sequences kill conversion. Every sequence must reference a specific account trigger — not just the persona pain.</div>
+                    <div style="margin-top:0.5rem;font-size:0.7rem;color:#9ca3af;">Tap to flip →</div>
+                  </div>
+                  <div class="flip-card-back" style="background:#1e1438;border-radius:10px;border-top:3px solid #e53e3e;padding:1rem;">
+                    <div style="font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#e53e3e;margin-bottom:0.4rem;">THE 3X RULE</div>
+                    <div style="font-size:0.8rem;color:rgba(255,255,255,0.85);line-height:1.5;">SDR sequences that reference a specific account event (new facility, budget announcement, executive hire) convert 3× higher than generic RTLS pitches. Research first. Sequence second.</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Cap Card 3: Meeting Qualification -->
+              <div class="flip-card" style="height:200px;" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-inner">
+                  <div class="flip-card-front" style="background:#faf7f4;border-radius:10px;border-top:3px solid #1e1438;padding:1rem;">
+                    <div style="font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#e53e3e;margin-bottom:0.4rem;">QUALIFICATION</div>
+                    <div style="font-weight:700;color:#1e1438;margin-bottom:0.5rem;font-size:0.88rem;">Meeting Qualification</div>
+                    <div style="font-size:0.8rem;color:#6b7280;line-height:1.5;">Before creating an SQL, confirm: real pain identified, stakeholder has authority, next step scheduled within 5 business days.</div>
+                    <div style="margin-top:0.5rem;font-size:0.7rem;color:#9ca3af;">Tap to flip →</div>
+                  </div>
+                  <div class="flip-card-back" style="background:#1e1438;border-radius:10px;border-top:3px solid #e53e3e;padding:1rem;">
+                    <div style="font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#e53e3e;margin-bottom:0.4rem;">WHAT TO ASK</div>
+                    <div style="font-size:0.8rem;color:rgba(255,255,255,0.85);line-height:1.5;">"Before I book this, let me confirm — you mentioned [specific pain]. Is evaluating a solution for that something that's actively on your priority list this quarter?" A yes creates an SQL. A maybe creates a lead.</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Cap Card 4: Stakeholder Mapping -->
+              <div class="flip-card" style="height:200px;" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-inner">
+                  <div class="flip-card-front" style="background:#faf7f4;border-radius:10px;border-top:3px solid #1e1438;padding:1rem;">
+                    <div style="font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#e53e3e;margin-bottom:0.4rem;">ACCOUNT MAPPING</div>
+                    <div style="font-weight:700;color:#1e1438;margin-bottom:0.5rem;font-size:0.88rem;">Stakeholder Mapping</div>
+                    <div style="font-size:0.8rem;color:#6b7280;line-height:1.5;">Every account needs a 4-box map: Champion (clinical), Economic Buyer (finance), Technical Buyer (IT), Coach (internal advocate).</div>
+                    <div style="margin-top:0.5rem;font-size:0.7rem;color:#9ca3af;">Tap to flip →</div>
+                  </div>
+                  <div class="flip-card-back" style="background:#1e1438;border-radius:10px;border-top:3px solid #e53e3e;padding:1rem;">
+                    <div style="font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#e53e3e;margin-bottom:0.4rem;">THE AE/SDR SPLIT</div>
+                    <div style="font-size:0.8rem;color:rgba(255,255,255,0.85);line-height:1.5;">AE builds the executive map (CNO, CFO, CIO). SDR builds the operational map (VP Nursing, Dir IT, Dir Operations). Both maps must exist before a deal enters Stage 2.</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Cap Card 5: Post-Meeting Nurture -->
+              <div class="flip-card" style="height:200px;" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-inner">
+                  <div class="flip-card-front" style="background:#faf7f4;border-radius:10px;border-top:3px solid #1e1438;padding:1rem;">
+                    <div style="font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#e53e3e;margin-bottom:0.4rem;">POST-MEETING</div>
+                    <div style="font-weight:700;color:#1e1438;margin-bottom:0.5rem;font-size:0.88rem;">Post-Meeting Nurture</div>
+                    <div style="font-size:0.8rem;color:#6b7280;line-height:1.5;">Within 24 hours of every meeting: AE sends recap + next steps. SDR activates re-engagement plays for contacts not in the meeting.</div>
+                    <div style="margin-top:0.5rem;font-size:0.7rem;color:#9ca3af;">Tap to flip →</div>
+                  </div>
+                  <div class="flip-card-back" style="background:#1e1438;border-radius:10px;border-top:3px solid #e53e3e;padding:1rem;">
+                    <div style="font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#e53e3e;margin-bottom:0.4rem;">WHY IT MATTERS</div>
+                    <div style="font-size:0.8rem;color:rgba(255,255,255,0.85);line-height:1.5;">60% of deals die between meeting 1 and meeting 2 because follow-up stalls. The SDR's job doesn't end when the meeting is booked — it accelerates. New contacts discovered in meeting 1 must be sequenced within 24 hours.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section D: Joint Territory & Account Planning card -->
+        <div class="card" style="margin-top:1rem;">
+          <h3 style="margin:0 0 0.5rem;color:#1e1438;">Joint Territory &amp; Account Planning</h3>
+          <p style="font-size:0.88rem;color:#6b7280;margin:0 0 1.25rem;line-height:1.6;">Effective AE–SDR pairs run a 3-step planning cycle every two weeks: signal review, account tiering, and sprint planning. This keeps the team coordinated and prevents duplicate or contradictory outreach.</p>
+
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem;">
+            <div style="background:#faf7f4;border-radius:10px;padding:1rem;">
+              <div style="font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#e53e3e;margin-bottom:0.3rem;">Step 1</div>
+              <div style="font-weight:700;color:#1e1438;margin-bottom:0.3rem;">Signal Review</div>
+              <div style="font-size:0.82rem;color:#6b7280;line-height:1.5;">Review 6sense intent stages, Gong keyword alerts, and CRM gaps. Identify accounts that have moved up or down in intent.</div>
+            </div>
+            <div style="background:#faf7f4;border-radius:10px;padding:1rem;">
+              <div style="font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#e53e3e;margin-bottom:0.3rem;">Step 2</div>
+              <div style="font-weight:700;color:#1e1438;margin-bottom:0.3rem;">Account Tiering</div>
+              <div style="font-size:0.82rem;color:#6b7280;line-height:1.5;">Sort accounts into Tier 1/2/3 based on intent score, ICP fit, and existing relationships. Update the tier list in Salesforce.</div>
+            </div>
+            <div style="background:#faf7f4;border-radius:10px;padding:1rem;">
+              <div style="font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#e53e3e;margin-bottom:0.3rem;">Step 3</div>
+              <div style="font-weight:700;color:#1e1438;margin-bottom:0.3rem;">Sprint Planning</div>
+              <div style="font-size:0.82rem;color:#6b7280;line-height:1.5;">Align on the 2-week target list: assign contacts between AE and SDR, set meeting goals, and define what success looks like.</div>
+            </div>
+          </div>
+
+          <table class="kio-table">
+            <thead><tr><th>Tier</th><th>Criteria</th><th>AE Activity</th><th>SDR Activity</th><th>Goal</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Tier 1 — High</strong></td><td>6sense Stage 4–5, ICP fit ≥8/10, existing champion</td><td>Direct executive outreach + account reviews</td><td>Full multi-thread sequencing (3+ contacts)</td><td>SAO within 30 days</td></tr>
+              <tr><td><strong>Tier 2 — Medium</strong></td><td>6sense Stage 2–3, ICP fit 5–7/10, some contact history</td><td>Executive outreach when meeting booked</td><td>Active sequencing, 2-week sprint</td><td>First meeting within 30 days</td></tr>
+              <tr><td><strong>Tier 3 — Low</strong></td><td>Stage 1–2, ICP fit &lt;5/10, no existing contact</td><td>No direct AE time</td><td>Awareness sequencing only</td><td>Account intelligence gathering</td></tr>
+            </tbody>
+          </table>
+
+          <div class="exercise-box">
+            <div class="exercise-label">Joint Planning Exercise</div>
+            <div class="exercise-title">Before Day 12: Build Your Joint Account Plan</div>
+            <p class="exercise-body">1. Pull your top 10 target accounts from Salesforce. 2. Score each account using Tier 1/2/3 criteria above. 3. For your top 3 Tier 1 accounts, map the buying committee: champion, economic buyer, technical buyer, coach. 4. Identify what 6sense signals currently exist for each. 5. Bring this completed plan to your Day 12 Account Strategy Session with your mentor.</p>
+          </div>
+        </div>
+
+        <!-- Section E: Coordinated Prospecting card -->
+        <div class="card" style="margin-top:1rem;">
+          <h3 style="margin:0 0 0.5rem;color:#1e1438;">Coordinated Prospecting</h3>
+          <p style="font-size:0.88rem;color:#6b7280;margin:0 0 1.25rem;line-height:1.6;">Coordinated prospecting means AE and SDR are working the same accounts at the same time — but at different levels of the organization. The SDR activates the operational layer; the AE engages the executive layer. Neither should be running independently.</p>
+
+          <div style="font-size:0.8rem;font-weight:700;color:#1e1438;margin-bottom:0.5rem;">Signal-to-Action Decision Table</div>
+          <table class="kio-table" style="margin-bottom:1.5rem;">
+            <thead><tr><th>Signal</th><th>AE Action</th><th>SDR Action</th><th>Timeline</th></tr></thead>
+            <tbody>
+              <tr><td>6sense Stage 4–5 (High Intent)</td><td>Direct executive outreach via phone + LinkedIn</td><td>Launch full multi-thread sequence (3+ contacts)</td><td>Same week</td></tr>
+              <tr><td>6sense Stage 2–3 (Medium Intent)</td><td>Monitor; prep exec outreach when meeting booked</td><td>Launch awareness sequence (2–3 contacts)</td><td>Within 1 week</td></tr>
+              <tr><td>Gong keyword alert (competitor mention)</td><td>Listen to Gong call; assess competitive threat</td><td>Targeted competitive displacement sequence</td><td>Within 48 hours</td></tr>
+              <tr><td>Champion unresponsive 2+ weeks</td><td>Re-engage via executive layer</td><td>Dormant reactivation play (3-step)</td><td>Within 1 week</td></tr>
+              <tr><td>New exec hire at target account</td><td>Research + prepare executive outreach</td><td>LinkedIn connect + research new contact</td><td>Within 48 hours</td></tr>
+            </tbody>
+          </table>
+
+          <div style="font-size:0.8rem;font-weight:700;color:#1e1438;margin-bottom:0.5rem;">2-Week Coordinated Sprint</div>
+          <table class="kio-table" style="margin-bottom:1.5rem;">
+            <thead><tr><th>Week</th><th>Focus</th><th>AE</th><th>SDR</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Week 1</strong></td><td>Research &amp; Launch</td><td>Review account intelligence, identify exec contacts, prep executive messaging</td><td>Build contact lists, enroll contacts in sequences, complete initial LinkedIn touches</td></tr>
+              <tr><td><strong>Week 2</strong></td><td>Activation &amp; Debrief</td><td>Conduct exec outreach for warm responses; debrief Week 1 activity with SDR</td><td>Follow up on sequence responses, book meetings for warm leads, re-sequence non-responders</td></tr>
+            </tbody>
+          </table>
+
+          <div style="font-size:0.8rem;font-weight:700;color:#1e1438;margin-bottom:0.75rem;">Outreach Quality: DON'T vs. DO</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;">
+            <div style="background:#fff0f0;border:1px solid #ffb3b3;border-radius:10px;padding:1rem;">
+              <div style="font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#c0392b;margin-bottom:0.5rem;">&#x2717; DON'T</div>
+              <p style="font-size:0.84rem;color:#374151;line-height:1.6;margin:0;font-style:italic;">"Hi [Name], I'm with Kontakt.io and we help hospitals track assets in real-time. Would you have 15 minutes to learn more?"</p>
+            </div>
+            <div style="background:#e8f9ef;border:1px solid #b6e8c8;border-radius:10px;padding:1rem;">
+              <div style="font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#1a6b3a;margin-bottom:0.5rem;">&#x2713; DO</div>
+              <p style="font-size:0.84rem;color:#374151;line-height:1.6;margin:0;font-style:italic;">"Hi [Name], I noticed [Health System] recently expanded to a new facility. We've helped three IDNs with similar growth eliminate equipment search time by 65% — which directly reduced rental costs by $2M+ annually. Worth a 20-minute conversation to see if that maps to any operational priorities for you?"</p>
+            </div>
+          </div>
+
+          <div style="font-size:0.8rem;font-weight:700;color:#1e1438;margin-bottom:0.5rem;">Contact Ownership Rules</div>
+          <table class="kio-table">
+            <thead><tr><th>Contact Level</th><th>Owner</th><th>Activation Method</th></tr></thead>
+            <tbody>
+              <tr><td>C-Suite (CNO, CMO, CFO, CIO)</td><td>AE owns</td><td>AE direct outreach via phone + LinkedIn</td></tr>
+              <tr><td>VP/Director (VP Nursing, Dir Operations, Dir IT)</td><td>SDR leads; AE joins when meeting booked</td><td>SDR sequence + AE join for discovery</td></tr>
+              <tr><td>Manager/Coordinator</td><td>SDR leads sequencing</td><td>SDR outreach only</td></tr>
+              <tr><td>IT/Security</td><td>SDR initiates; AE technical resources join</td><td>SDR sequence; AE-coordinated technical call</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Section F: Lead Handoffs & Meeting Execution card -->
+        <div class="card" style="margin-top:1rem;">
+          <h3 style="margin:0 0 1rem;color:#1e1438;">Lead Handoffs &amp; Meeting Execution</h3>
+
+          <div style="font-size:0.8rem;font-weight:700;color:#1e1438;margin-bottom:0.75rem;">The 7-Step Handoff Workflow</div>
+          <div style="display:flex;flex-direction:column;gap:0.5rem;margin-bottom:1.5rem;">
+            <div style="display:flex;align-items:flex-start;gap:0.75rem;">
+              <div style="width:28px;height:28px;border-radius:50%;background:#1e1438;color:#fff;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:800;flex-shrink:0;margin-top:1px;">1</div>
+              <div style="font-size:0.86rem;color:#374151;line-height:1.5;padding-top:3px;">SDR qualifies lead (BANT confirmed, specific pain documented, stakeholder identified)</div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:0.75rem;">
+              <div style="width:28px;height:28px;border-radius:50%;background:#1e1438;color:#fff;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:800;flex-shrink:0;margin-top:1px;">2</div>
+              <div style="font-size:0.86rem;color:#374151;line-height:1.5;padding-top:3px;">SDR creates SQL in Salesforce with full notes: pain, stakeholders identified, trigger that generated interest</div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:0.75rem;">
+              <div style="width:28px;height:28px;border-radius:50%;background:#1e1438;color:#fff;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:800;flex-shrink:0;margin-top:1px;">3</div>
+              <div style="font-size:0.86rem;color:#374151;line-height:1.5;padding-top:3px;">AE reviews SQL within 24 hours — approves or returns for additional qualification with specific feedback</div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:0.75rem;">
+              <div style="width:28px;height:28px;border-radius:50%;background:#1e1438;color:#fff;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:800;flex-shrink:0;margin-top:1px;">4</div>
+              <div style="font-size:0.86rem;color:#374151;line-height:1.5;padding-top:3px;">SDR books meeting on AE calendar with minimum 48-hour advance notice; confirms via calendar invite</div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:0.75rem;">
+              <div style="width:28px;height:28px;border-radius:50%;background:#1e1438;color:#fff;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:800;flex-shrink:0;margin-top:1px;">5</div>
+              <div style="font-size:0.86rem;color:#374151;line-height:1.5;padding-top:3px;">AE + SDR conduct pre-meeting huddle (15 min): review contact history, documented pain, desired outcome, agreed talk track</div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:0.75rem;">
+              <div style="width:28px;height:28px;border-radius:50%;background:#1e1438;color:#fff;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:800;flex-shrink:0;margin-top:1px;">6</div>
+              <div style="font-size:0.86rem;color:#374151;line-height:1.5;padding-top:3px;">AE leads meeting; SDR may observe silently if appropriate</div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:0.75rem;">
+              <div style="width:28px;height:28px;border-radius:50%;background:#1e1438;color:#fff;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:800;flex-shrink:0;margin-top:1px;">7</div>
+              <div style="font-size:0.86rem;color:#374151;line-height:1.5;padding-top:3px;">AE sends post-meeting recap email within 24 hours; SDR activates re-engagement plays for all contacts not in the meeting</div>
+            </div>
+          </div>
+
+          <div style="font-size:0.8rem;font-weight:700;color:#1e1438;margin-bottom:0.75rem;">Pre-Meeting Checklist <span style="font-size:0.72rem;font-weight:400;color:#9ca3af;">— click each item to check off</span></div>
+          <ul class="kio-checklist" style="margin-bottom:1.5rem;">
+            <li><span class="kio-check-box"></span>CRM record is complete with all known contacts and their roles</li>
+            <li><span class="kio-check-box"></span>Meeting objective defined (not "demo" — a specific, measurable outcome)</li>
+            <li><span class="kio-check-box"></span>Known pain points documented from SDR outreach notes and call recordings</li>
+            <li><span class="kio-check-box"></span>Stakeholder map reviewed — champion, economic buyer, technical buyer identified</li>
+            <li><span class="kio-check-box"></span>Competitive intelligence checked — is this account evaluating alternatives?</li>
+            <li><span class="kio-check-box"></span>Pre-meeting huddle completed with SDR (15 min minimum)</li>
+            <li><span class="kio-check-box"></span>GOLD discovery questions prepared for this specific buyer</li>
+            <li><span class="kio-check-box"></span>Business impact questions ready (not feature questions)</li>
+            <li><span class="kio-check-box"></span>Mutual Action Plan template available to share if the conversation warrants it</li>
+            <li><span class="kio-check-box"></span>Meeting notes logged in Salesforce within 24 hours of call</li>
+            <li><span class="kio-check-box"></span>Next step confirmed and in calendar before call ends</li>
+            <li><span class="kio-check-box"></span>SDR briefed on new contacts discovered; re-engagement plays activated within 24 hours</li>
+          </ul>
+
+          <div style="font-size:0.8rem;font-weight:700;color:#1e1438;margin-bottom:0.5rem;">Handoff SLAs</div>
+          <table class="kio-table">
+            <thead><tr><th>Stage</th><th>SLA</th><th>Owner</th></tr></thead>
+            <tbody>
+              <tr><td>SQL created by SDR</td><td>AE acknowledges within 24 hours</td><td>AE</td></tr>
+              <tr><td>Meeting booked</td><td>Pre-meeting huddle scheduled within 48 hours</td><td>AE + SDR</td></tr>
+              <tr><td>Meeting completed</td><td>Notes in Salesforce within 24 hours</td><td>AE</td></tr>
+              <tr><td>Meeting completed</td><td>SDR re-engagement plays activated within 24 hours</td><td>SDR</td></tr>
+              <tr><td>No-show / reschedule</td><td>SDR follows up within 2 hours; re-books within 48 hours</td><td>SDR</td></tr>
+              <tr><td>Proposal/SOW requested</td><td>AE delivers draft within 5 business days</td><td>AE</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Section G: Post-Handoff SDR Plays card -->
+        <div class="card" style="margin-top:1rem;">
+          <h3 style="margin:0 0 1rem;color:#1e1438;">Post-Handoff SDR Plays</h3>
+          <p style="font-size:0.88rem;color:#6b7280;margin:0 0 1.25rem;line-height:1.6;">The SDR's role doesn't end when a meeting is booked. Three structured plays keep the deal moving and reduce single-champion dependency after handoff.</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem;">
+            <div class="play-card">
+              <div class="play-card-header">
+                <div class="play-card-tag">SDR Play 1 · After Meeting Booked</div>
+                <div class="play-card-title">Stakeholder Expansion</div>
+              </div>
+              <div class="play-card-body">
+                <p style="margin:0 0 0.75rem;"><strong>Goal:</strong> Expand from 1 contact to 3+ before the second meeting.</p>
+                <p style="margin:0 0 0.5rem;">When an AE meets with a champion, SDR simultaneously sequences any new contacts identified during discovery.</p>
+                <p style="margin:0;font-size:0.8rem;color:#9ca3af;"><strong>Touch pattern:</strong> LinkedIn connect + personalized note → email referencing champion's interest → phone + voicemail (3 touches, 7 days)</p>
+              </div>
+            </div>
+            <div class="play-card">
+              <div class="play-card-header">
+                <div class="play-card-tag">SDR Play 2 · After Proposal Sent</div>
+                <div class="play-card-title">Deal Acceleration</div>
+              </div>
+              <div class="play-card-body">
+                <p style="margin:0 0 0.75rem;"><strong>Goal:</strong> Multi-thread the deal before proposal review — prevent single-champion risk.</p>
+                <p style="margin:0 0 0.5rem;">SDR activates parallel outreach to economic buyer and technical stakeholders not yet engaged in the evaluation.</p>
+                <p style="margin:0;font-size:0.8rem;color:#9ca3af;"><strong>Touch pattern:</strong> LinkedIn + email (reference business case) → phone + voicemail → LinkedIn message (3 contacts, 5 days)</p>
+              </div>
+            </div>
+            <div class="play-card">
+              <div class="play-card-header">
+                <div class="play-card-tag">SDR Play 3 · Champion Unresponsive 2+ Weeks</div>
+                <div class="play-card-title">Dormant Reactivation</div>
+              </div>
+              <div class="play-card-body">
+                <p style="margin:0 0 0.75rem;"><strong>Goal:</strong> ≥25% reactivation rate on qualified accounts that have gone cold.</p>
+                <p style="margin:0 0 0.5rem;">3-step wake-up sequence: (1) New angle outreach referencing a news event or company milestone, (2) Break-up email ("Is this still a priority?"), (3) Final phone + voicemail.</p>
+                <p style="margin:0;font-size:0.8rem;color:#9ca3af;">If no response after 3 touches → return to Tier 3 nurture. Document outcome in Salesforce.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section H: AE–SDR Operating Cadence card -->
+        <div class="card" style="margin-top:1rem;">
+          <h3 style="margin:0 0 1rem;color:#1e1438;">AE–SDR Operating Cadence</h3>
+          <table class="kio-table" style="margin-bottom:1.5rem;">
+            <thead><tr><th>Cadence</th><th>Format</th><th>Duration</th><th>Who Leads</th><th>Purpose</th></tr></thead>
+            <tbody>
+              <tr><td>Weekly Sync</td><td>Zoom or in-person</td><td>15–20 min</td><td>Alternates</td><td>Review signals, align targets, debrief meetings, plan sprint</td></tr>
+              <tr><td>Monthly Account Review</td><td>Zoom</td><td>60 min</td><td>AE</td><td>Deep dive on top 10 accounts — updated tiering, pipeline risk, new contacts</td></tr>
+              <tr><td>Bi-weekly with Enablement</td><td>Zoom</td><td>30 min</td><td>Enablement</td><td>Coaching, skill gaps, new content/plays, quota pacing</td></tr>
+              <tr><td>Quarterly Territory Planning</td><td>In-person preferred</td><td>90 min</td><td>AE</td><td>Full territory review, ICP refresh, quota allocation, win/loss analysis</td></tr>
+            </tbody>
+          </table>
+
+          <div style="background:#faf7f4;border-radius:10px;padding:1.25rem;">
+            <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#e53e3e;margin-bottom:0.75rem;">Weekly Sync Agenda Template (15–20 min)</div>
+            <div style="display:flex;flex-direction:column;gap:0.6rem;">
+              <div style="display:flex;align-items:flex-start;gap:0.75rem;padding:0.65rem 0.85rem;background:#fff;border-radius:8px;">
+                <div style="font-size:0.72rem;font-weight:700;color:#e53e3e;min-width:60px;flex-shrink:0;padding-top:1px;">0–3 min</div>
+                <div>
+                  <div style="font-size:0.85rem;font-weight:700;color:#1e1438;margin-bottom:0.2rem;">Pipeline Pulse</div>
+                  <div style="font-size:0.82rem;color:#6b7280;line-height:1.45;">Any SQLs created this week? Any meetings booked or debriefed?</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:flex-start;gap:0.75rem;padding:0.65rem 0.85rem;background:#fff;border-radius:8px;">
+                <div style="font-size:0.72rem;font-weight:700;color:#e53e3e;min-width:60px;flex-shrink:0;padding-top:1px;">3–8 min</div>
+                <div>
+                  <div style="font-size:0.85rem;font-weight:700;color:#1e1438;margin-bottom:0.2rem;">Signal Review</div>
+                  <div style="font-size:0.82rem;color:#6b7280;line-height:1.45;">What is 6sense showing? Any accounts that moved to Stage 4–5?</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:flex-start;gap:0.75rem;padding:0.65rem 0.85rem;background:#fff;border-radius:8px;">
+                <div style="font-size:0.72rem;font-weight:700;color:#e53e3e;min-width:60px;flex-shrink:0;padding-top:1px;">8–12 min</div>
+                <div>
+                  <div style="font-size:0.85rem;font-weight:700;color:#1e1438;margin-bottom:0.2rem;">Target Alignment</div>
+                  <div style="font-size:0.82rem;color:#6b7280;line-height:1.45;">Top 3 accounts for the next 2 weeks; contact assignment between AE and SDR</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:flex-start;gap:0.75rem;padding:0.65rem 0.85rem;background:#fff;border-radius:8px;">
+                <div style="font-size:0.72rem;font-weight:700;color:#e53e3e;min-width:60px;flex-shrink:0;padding-top:1px;">12–15 min</div>
+                <div>
+                  <div style="font-size:0.85rem;font-weight:700;color:#1e1438;margin-bottom:0.2rem;">Blockers + Coaching</div>
+                  <div style="font-size:0.82rem;color:#6b7280;line-height:1.45;">Any sequences not performing? AE feedback on meetings booked?</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:flex-start;gap:0.75rem;padding:0.65rem 0.85rem;background:#fff;border-radius:8px;">
+                <div style="font-size:0.72rem;font-weight:700;color:#e53e3e;min-width:60px;flex-shrink:0;padding-top:1px;">15–20 min</div>
+                <div>
+                  <div style="font-size:0.85rem;font-weight:700;color:#1e1438;margin-bottom:0.2rem;">Confirm Next Sync + Action Items</div>
+                  <div style="font-size:0.82rem;color:#6b7280;line-height:1.45;">Each person leaves with 1–3 clear action items</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section I: Performance Scorecard card -->
+        <div class="card" style="margin-top:1rem;">
+          <h3 style="margin:0 0 1rem;color:#1e1438;">AE–SDR Performance Scorecard</h3>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.75rem;margin-bottom:1.5rem;">
+            <div class="metric-card">
+              <div class="metric-name">Lead-to-SAO</div>
+              <div class="metric-target">≥15%</div>
+              <div class="metric-period">Measured Monthly</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-name">SQL-to-SAO</div>
+              <div class="metric-target">≥80%</div>
+              <div class="metric-period">Measured Monthly</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-name">Dormant Reactivation</div>
+              <div class="metric-target">≥25%</div>
+              <div class="metric-period">Measured Quarterly</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-name">Meetings/Week (SDR)</div>
+              <div class="metric-target">3+ per week</div>
+              <div class="metric-period">Measured Weekly</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-name">Pipeline Created</div>
+              <div class="metric-target">3× quota</div>
+              <div class="metric-period">Measured Monthly</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-name">Multi-thread Rate</div>
+              <div class="metric-target">≥3 contacts/acct</div>
+              <div class="metric-period">Measured Per Account</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-name">Meeting-to-Opportunity</div>
+              <div class="metric-target">≥60%</div>
+              <div class="metric-period">Measured Monthly</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-name">Pre-meeting Huddle Completion</div>
+              <div class="metric-target">100%</div>
+              <div class="metric-period">Measured Per Meeting</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-name">CRM Hygiene (SQL notes complete)</div>
+              <div class="metric-target">100%</div>
+              <div class="metric-period">Measured Per SQL</div>
+            </div>
+          </div>
+
+          <div style="font-size:0.8rem;font-weight:700;color:#1e1438;margin-bottom:0.5rem;">45-Day Onboarding Milestones</div>
+          <table class="kio-table">
+            <thead><tr><th>Days</th><th>SDR Milestone</th><th>AE Milestone</th></tr></thead>
+            <tbody>
+              <tr><td>1–5</td><td>Complete Week 1 onboarding modules</td><td>Complete Week 1 onboarding modules</td></tr>
+              <tr><td>6–10</td><td>Complete Week 2 onboarding modules</td><td>Complete Week 2 onboarding modules</td></tr>
+              <tr><td>11–15</td><td>Complete AE–SDR co-selling training; first joint account plan built</td><td>Complete AE–SDR training; identify and tier top 10 accounts</td></tr>
+              <tr><td>16–20</td><td>First 3 SQLs created with full Salesforce documentation</td><td>First competitive intelligence review completed</td></tr>
+              <tr><td>21–30</td><td>Maintaining 3+ meetings/week pace; first SAO created</td><td>First executive-level discovery meeting conducted independently</td></tr>
+              <tr><td>31–45</td><td>Full pipeline at 2× quota; first closed/won contribution</td><td>Full pipeline at 3× quota; certification complete</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Section J: Knowledge Check card -->
+        <div class="card" style="margin-top:1rem;border-top:4px solid #e53e3e;">
+          <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.5rem;flex-wrap:wrap;">
+            <span class="badge badge-week" style="background:#e53e3e;">Day 11 Knowledge Check</span>
+          </div>
+          <h3 style="margin:0 0 0.5rem;color:#1e1438;">Test Your Understanding</h3>
+          <p style="font-size:0.88rem;color:#6b7280;margin:0 0 1.25rem;line-height:1.6;">Answer at least 8 of 10 questions correctly to unlock Day 12. Questions cover the AE–SDR operating model, performance targets, handoff workflow, and coordinated prospecting.</p>
+
+          
+        </div>
+      </div><!-- end module-panel 0 -->
+
+      <!-- MODULE PANEL 1 — Day 12 (Coming Soon) -->
+      <div class="module-panel" data-module="1">
+        <div class="coming-soon-panel">
+          <div class="coming-soon-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="#1e1438" style="width:36px;height:36px;"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"/></svg>
+          </div>
+          <div style="font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.14em;color:#e53e3e;margin-bottom:0.5rem;">Day 12</div>
+          <div class="coming-soon-title">Peer Mentoring: Account Strategy Session</div>
+          </div>
+      </div>
+
+      <!-- MODULE PANEL 2 — Day 13 (Coming Soon) -->
+      <div class="module-panel" data-module="2">
+        <div class="coming-soon-panel">
+          <div class="coming-soon-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="#1e1438" style="width:36px;height:36px;"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"/></svg>
+          </div>
+          <div style="font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.14em;color:#e53e3e;margin-bottom:0.5rem;">Day 13</div>
+          <div class="coming-soon-title">Peer Mentoring: Reverse Shadow</div>
+          <p class="coming-soon-sub">Content coming soon. Complete Day 12 to unlock this module.</p>
+        </div>
+      </div>
+
+      <!-- MODULE PANEL 3 — Day 14 (Coming Soon) -->
+      <div class="module-panel" data-module="3">
+        <div class="coming-soon-panel">
+          <div class="coming-soon-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="#1e1438" style="width:36px;height:36px;"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"/></svg>
+          </div>
+          <div style="font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.14em;color:#e53e3e;margin-bottom:0.5rem;">Day 14</div>
+          <div class="coming-soon-title">Peer Mentoring: Program Certification &amp; Ongoing Relationship</div>
+          <p class="coming-soon-sub">Content coming soon. Complete Day 13 to unlock this module.</p>
+        </div>
+      </div>
+
+      <!-- MODULE PANEL 4 — Day 15 (Coming Soon) -->
+      <div class="module-panel" data-module="4">
+        <div class="coming-soon-panel">
+          <div class="coming-soon-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="#1e1438" style="width:36px;height:36px;"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"/></svg>
+          </div>
+          <div style="font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.14em;color:#e53e3e;margin-bottom:0.5rem;">Day 15</div>
+          <div class="coming-soon-title">CRM &amp; Tech Stack Training</div>
+          <p class="coming-soon-sub">Content coming soon. Complete Day 14 to unlock this module.</p>
+        </div>
+      </div>
+
+      <!-- ASSESSMENT PANEL -->
+      <div class="module-panel" data-module="assessment">
+        <div class="coming-soon-panel">
+          <div class="coming-soon-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="#1e1438" style="width:36px;height:36px;"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"/></svg>
+          </div>
+          <div style="font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.14em;color:#e53e3e;margin-bottom:0.5rem;">ASSESSMENT</div>
+          <div class="coming-soon-title">Week 3 Knowledge Check</div>
+          <p class="coming-soon-sub">Complete all Week 3 modules to unlock the final assessment.</p>
+        </div>
+      </div>
+
+      <!-- CERTIFICATE PANEL -->
+      <div class="module-panel" data-module="certificate">
+        <div class="coming-soon-panel">
+          <div class="coming-soon-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="#1e1438" style="width:36px;height:36px;"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+          </div>
+          <div style="font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.14em;color:#e53e3e;margin-bottom:0.5rem;">POST-TRAINING</div>
+          <div class="coming-soon-title">Completion Certificate</div>
+          </div>
+      </div>
+
+    </div><!-- end course-modules-wrap -->
+  </div><!-- end course-main -->
+</div><!-- end course-layout -->
+
+<script>
+var d11Score = 0;
+var d11Total = 10;
+var d11Answered = new Array(10).fill(false);
+
+function d11answer(btn, correct) {
+  var qEl = btn.closest('.quiz-q');
+  var qIdx = parseInt(qEl.getAttribute('data-q'));
+  if (d11Answered[qIdx]) return;
+  d11Answered[qIdx] = true;
+  qEl.querySelectorAll('.qopt').forEach(function(b) { b.disabled = true; });
+  if (correct) {
+    btn.classList.add('correct');
+    d11Score++;
+  } else {
+    btn.classList.add('wrong');
+    qEl.querySelectorAll('.qopt').forEach(function(b) {
+      if (b.getAttribute('data-correct') === 'true') b.classList.add('correct');
+    });
+  }
+  var bar = document.getElementById('d11-progress-fill');
+  if (bar) bar.style.width = ((qIdx + 1) / d11Total * 100) + '%';
+  qEl.querySelector('.quiz-explanation').classList.add('visible');
+  qEl.querySelector('.quiz-next-btn').classList.add('visible');
+}
+
+function d11next(qIdx) {
+  var wrap = document.getElementById('quiz-d11');
+  var current = wrap.querySelector('.quiz-q[data-q="' + qIdx + '"]');
+  if (current) current.classList.remove('active');
+  var nextIdx = qIdx + 1;
+  var counter = document.getElementById('d11-counter');
+  if (nextIdx < d11Total) {
+    var next = wrap.querySelector('.quiz-q[data-q="' + nextIdx + '"]');
+    if (next) next.classList.add('active');
+    if (counter) counter.textContent = 'Question ' + (nextIdx + 1) + ' of ' + d11Total;
+  } else {
+    d11finish();
+  }
+}
+
+function d11finish() {
+  var wrap = document.getElementById('quiz-d11');
+  wrap.querySelectorAll('.quiz-q').forEach(function(q) { q.style.display = 'none'; });
+  var counter = document.getElementById('d11-counter');
+  if (counter) counter.style.display = 'none';
+  if (d11Score >= 8) {
+    var complete = document.getElementById('d11-quiz-complete');
+    if (complete) complete.classList.add('visible');
+    localStorage.setItem('kontakt-w3d11-quiz-pass', 'true');
+    if (typeof unlockW3SidebarModule === 'function') unlockW3SidebarModule(1, 0);
+  } else {
+    var fail = document.getElementById('d11-quiz-fail');
+    var scoreDisplay = document.getElementById('d11-score-display');
+    if (scoreDisplay) scoreDisplay.textContent = 'You scored ' + d11Score + ' of ' + d11Total;
+    if (fail) fail.style.display = 'block';
+  }
+}
+
+function d11retry() {
+  d11Score = 0;
+  d11Answered = new Array(10).fill(false);
+  var wrap = document.getElementById('quiz-d11');
+  wrap.querySelectorAll('.quiz-q').forEach(function(q, i) {
+    q.style.display = '';
+    q.classList.remove('active');
+    q.querySelectorAll('.qopt').forEach(function(b) {
+      b.disabled = false;
+      b.classList.remove('correct', 'wrong');
+    });
+    q.querySelector('.quiz-explanation').classList.remove('visible');
+    q.querySelector('.quiz-next-btn').classList.remove('visible');
+  });
+  var first = wrap.querySelector('.quiz-q[data-q="0"]');
+  if (first) first.classList.add('active');
+  var counter = document.getElementById('d11-counter');
+  if (counter) { counter.style.display = ''; counter.textContent = 'Question 1 of 10'; }
+  var bar = document.getElementById('d11-progress-fill');
+  if (bar) bar.style.width = '0%';
+  var fail = document.getElementById('d11-quiz-fail');
+  if (fail) fail.style.display = 'none';
+}
+</script>
+
+<script src="scripts.js"></script>
+<script>initWeekLock('week2-complete', 'week-2.html', 'Week 2');</script>
+
+<script>
+window.switchW3Module = function(idx) {
+  var panels = document.querySelectorAll('.module-panel');
+  var btns = document.querySelectorAll('.sidebar-module-btn[data-module]');
+  panels.forEach(function(p) { p.classList.remove('active'); });
+  btns.forEach(function(b) { b.classList.remove('active'); });
+  var target = document.querySelector('.module-panel[data-module="' + idx + '"]');
+  if (target) target.classList.add('active');
+  var sideBtn = document.querySelector('.sidebar-module-btn[data-module="' + idx + '"]');
+  if (sideBtn) sideBtn.classList.add('active');
+  var main = document.getElementById('courseMain');
+  if (main) main.scrollTo({ top: 0, behavior: 'smooth' });
+  updateW3Progress();
+};
+
+function updateW3Progress() {
+  var passed = localStorage.getItem('kontakt-w3d11-quiz-pass') === 'true' ? 1 : 0;
+  var pct = Math.round((passed / 5) * 100);
+  var fill = document.getElementById('sidebarFill');
+  var pctEl = document.getElementById('sidebarPct');
+  if (fill) fill.style.width = pct + '%';
+  if (pctEl) pctEl.textContent = pct + '%';
+}
+
+function unlockW3SidebarModule(moduleIdx, completedIdx) {
+  var sideBtn = document.querySelector('.sidebar-module-btn[data-module="' + moduleIdx + '"]');
+  if (sideBtn) { sideBtn.classList.remove('locked'); sideBtn.disabled = false; }
+  if (completedIdx !== undefined) {
+    var completedBtn = document.querySelector('.sidebar-module-btn[data-module="' + completedIdx + '"]');
+    if (completedBtn) completedBtn.classList.add('complete');
+  }
+  updateW3Progress();
+}
+
+function initW3Locking() {
+  // Leader mode: unlock all week 3 modules
+  [1, 2, 3, 4, 'assessment', 'certificate'].forEach(function(idx) {
+    var btn = document.querySelector('.sidebar-module-btn[data-module="' + idx + '"]');
+    if (btn) { btn.classList.remove('locked'); btn.disabled = false; }
+  });
+  updateW3Progress();
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  initW3Locking();
+  document.querySelectorAll('.sidebar-module-btn[data-module]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      if (btn.disabled) return;
+      var mod = btn.getAttribute('data-module');
+      if (!isNaN(parseInt(mod))) {
+        switchW3Module(parseInt(mod));
+      } else {
+        switchW3Module(mod);
+      }
+    });
+  });
+  document.querySelectorAll('.d5-lo-item').forEach(function(item) {
+    item.addEventListener('click', function() {
+      item.classList.toggle('checked');
+      var check = item.querySelector('.d5-lo-check');
+      if (check) check.textContent = item.classList.contains('checked') ? '&#x2713;' : '';
+    });
+  });
+  document.querySelectorAll('.kio-checklist li').forEach(function(li) {
+    li.addEventListener('click', function() {
+      li.classList.toggle('checked');
+      var box = li.querySelector('.kio-check-box');
+      if (box) box.textContent = li.classList.contains('checked') ? '&#x2713;' : '';
+    });
+  });
+  if (typeof initFlipCards === 'function') initFlipCards();
+  if (typeof initStatusToggles === 'function') initStatusToggles();
+});
+if (document.readyState !== 'loading') initW3Locking();
+</script>
+</body>
+</html>
